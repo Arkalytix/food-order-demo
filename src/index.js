@@ -16,18 +16,18 @@ const intro=`<section class="cards">
  <article><h2>八喜套餐（8道）</h2><p class="price">4,888 元</p>
  <ul><li>一品佛跳牆</li><li>花雕醉雞</li><li>紅燒獅子頭</li><li>櫻花蝦米糕</li><li>筍乾蹄膀</li><li>清蒸石斑</li><li>白菜滷</li><li>甜湯圓</li></ul>
  <p>適合 6–8 人，冷凍宅配、覆熱即可上桌。</p></article></section>
- <p class="note">商品金額滿 3,000 元享免運優惠（未達門檻運費 250 元）</p>`;
+ <p class="note">商品金額滿 5,000 元享免運優惠（未達門檻運費 250 元）</p>`;
 const fmt=n=>n.toLocaleString();
 export default { async fetch(req){
  const key=new URL(req.url).pathname==='/drinks'?'drinks':'nian';
  let head,rows,foot,title;
  if(key==='nian'){
   title='年菜團訂'; head=['訂購人','套餐','配送','組數','商品金額','運費','總金額'];
-  const shipOf=r=>(r[2]==='自取'||r[4]>=3000)?0:250;
+  const shipOf=r=>(r[2]==='自取'||r[4]>=5000)?0:250;
   rows=nianRows.map(r=>{const sh=shipOf(r);return `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="num">${r[3]}</td><td class="num">${fmt(r[4])}</td><td class="num">${fmt(sh)}</td><td class="num">${fmt(r[4]+sh)}</td></tr>`}).join('');
   const qty=nianRows.reduce((s,r)=>s+r[3],0), amt=nianRows.reduce((s,r)=>s+r[4],0), ship=nianRows.reduce((s,r)=>s+shipOf(r),0);
   foot=`<tr><td colspan="3">小計</td><td class="num">${fmt(qty)}</td><td class="num">${fmt(amt)}</td><td class="num">${fmt(ship)}</td><td class="num">${fmt(amt+ship)}</td></tr>
-  <tr><td colspan="7" class="note">運費以每位訂購人計算：商品金額滿 3,000 免運，未滿 250，自取免運費。</td></tr>`;
+  <tr><td colspan="7" class="note">運費以每位訂購人計算：商品金額滿 5,000 免運，未滿 250，自取免運費。</td></tr>`;
  } else {
   title='手搖飲團訂'; head=['訂購人','品項','甜度','冰塊','杯數','金額'];
   rows=drinkRows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="num">${r[4]}</td><td class="num">${fmt(r[5])}</td></tr>`).join('');
