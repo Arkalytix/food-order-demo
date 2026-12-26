@@ -1,5 +1,5 @@
 const data={
- nian:{title:'年菜團訂',cols:['訂購人','套餐','內容','配送','組數','金額'],rows:[
+ nian:{title:'年菜團訂',cols:['訂購人','套餐','內容','配送','組數','商品金額','運費','總金額'],rows:[
   ['小明','九鼎套餐（9道）','佛跳牆、紅蟳米糕、烏魚子、蹄膀…','冷凍宅配',1,6888],
   ['小華','八喜套餐（8道）','佛跳牆、醉雞、獅子頭、米糕…','冷凍宅配',1,4888],
   ['阿哲','九鼎套餐（9道）','佛跳牆、紅蟳米糕、烏魚子、蹄膀…','冷凍宅配',2,13776],
@@ -20,17 +20,17 @@ const intro=`<section class="cards">
 export default { async fetch(req){
  const url=new URL(req.url), key=url.pathname==='/drinks'?'drinks':'nian', d=data[key];
  const qty=d.rows.reduce((s,r)=>s+r[4],0), total=d.rows.reduce((s,r)=>s+r[5],0);
- const ship=key==='nian'?(total>=3000?0:250):0;
- const rows=d.rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i>=4?'num':''}">${typeof c==='number'?c.toLocaleString():c}</td>`).join('')}</tr>`).join('');
+ const ship=d.rows.reduce((s2,r)=>s2+(key!=='nian'||r[3]==='自取'||r[5]>=3000?0:250),0);
+ const shipOf=r=>key!=='nian'||r[3]==='自取'||r[5]>=3000?0:250;
+ const rows=d.rows.map(r=>{const sh=shipOf(r);const cells=key==='nian'?[...r,sh,r[5]+sh]:r;return `<tr>${cells.map((c,i)=>`<td class="${i>=4?'num':''}">${typeof c==='number'?c.toLocaleString():c}</td>`).join('')}</tr>`}).join('');
  return new Response(`<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <title>團購統計頁（示範）</title><style>body{font-family:sans-serif;background:#F7F2E7;color:#211A10;margin:0;padding:24px}main{max-width:900px;margin:auto}h1{font-size:32px}nav a{display:inline-block;padding:10px 18px;margin-right:10px;border:2px solid #B97E10;border-radius:999px;color:#211A10;text-decoration:none;font-size:18px}nav a.on{background:#B97E10;color:#fff}.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}@media(max-width:640px){.cards{grid-template-columns:1fr}}article{background:#FFFDF7;border:1px solid #E3D8C2;border-radius:16px;padding:18px}article h2{margin:0 0 6px}.price{font-size:26px;font-weight:700;color:#B97E10;margin:0 0 10px}ul{margin:0 0 10px;padding-left:22px;line-height:1.7}table{width:100%;border-collapse:collapse;background:#FFFDF7;border-radius:14px;overflow:hidden;margin-top:18px}th{background:#211A10;color:#F7F2E7;text-align:left}th,td{padding:14px 16px;font-size:18px;border-bottom:1px solid #E3D8C2}.num{text-align:right}th:nth-child(5),th:nth-child(6){text-align:right}tfoot td{font-weight:700;color:#B97E10}.note{color:#777}</style>
+ <title>團購統計頁（示範）</title><style>body{font-family:sans-serif;background:#F7F2E7;color:#211A10;margin:0;padding:24px}main{max-width:900px;margin:auto}h1{font-size:32px}nav a{display:inline-block;padding:10px 18px;margin-right:10px;border:2px solid #B97E10;border-radius:999px;color:#211A10;text-decoration:none;font-size:18px}nav a.on{background:#B97E10;color:#fff}.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}@media(max-width:640px){.cards{grid-template-columns:1fr}}article{background:#FFFDF7;border:1px solid #E3D8C2;border-radius:16px;padding:18px}article h2{margin:0 0 6px}.price{font-size:26px;font-weight:700;color:#B97E10;margin:0 0 10px}ul{margin:0 0 10px;padding-left:22px;line-height:1.7}table{width:100%;border-collapse:collapse;background:#FFFDF7;border-radius:14px;overflow:hidden;margin-top:18px}th{background:#211A10;color:#F7F2E7;text-align:left}th,td{padding:14px 16px;font-size:18px;border-bottom:1px solid #E3D8C2}.num{text-align:right}th:nth-child(n+5){text-align:right}tfoot td{font-weight:700;color:#B97E10}.note{color:#777}</style>
  <main><h1>團購統計頁 — ${d.title}</h1><p class="note">唯讀示範頁（假名假資料）</p>
  <nav><a href="/" class="${key==='nian'?'on':''}">年菜團訂</a><a href="/drinks" class="${key==='drinks'?'on':''}">手搖飲團訂</a></nav>
  ${key==='nian'?intro:''}
  <table><tr>${d.cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows}
  <tfoot>
- <tr><td colspan="4">小計</td><td class="num">${qty.toLocaleString()}</td><td class="num">${total.toLocaleString()}</td></tr>
- <tr><td colspan="5">運費${ship===0&&key==='nian'?'（滿 3,000 免運）':''}</td><td class="num">${ship.toLocaleString()}</td></tr>
- <tr><td colspan="5">總金額</td><td class="num">${(total+ship).toLocaleString()}</td></tr>
+ <tr><td colspan="4">小計</td><td class="num">${qty.toLocaleString()}</td><td class="num">${total.toLocaleString()}</td>${key==='nian'?`<td class="num">${ship.toLocaleString()}</td><td class="num">${(total+ship).toLocaleString()}</td>`:''}</tr>
+ ${key==='nian'?'<tr><td colspan="8" class="note">運費以每位訂購人計算：商品金額滿 3,000 免運，未滿 250，自取免運費。</td></tr>':''}
  </tfoot></table></main></html>`,{headers:{'content-type':'text/html; charset=utf-8'}});
 }};
